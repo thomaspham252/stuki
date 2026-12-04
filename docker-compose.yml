@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: stuki_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Thomas@2026
+      POSTGRES_DB: stuki
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stuki_backend
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://postgres:Thomas%402026@db:5432/stuki
+      ADMIN_API_KEY: stuki_super_admin_secret_key_2026
+      PRODUCT_NEW_DAYS: 30
+      SECRET_KEY: stuki-super-secret-key-change-in-production-2026-min-32-chars-long
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

@@ -29,3 +29,12 @@ specs/
 spec/
 .specify/
 .agents/
+
+# Python & Backend
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+
