@@ -2,18 +2,23 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import ProductCard from "@/components/product-card";
-import { TSHIRT_PRODUCTS } from "@/data/mock-data";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { ProductItem } from "@/types/product";
+import { ArrowRight } from "lucide-react";
 
 const TSHIRT_TABS = ["Áo Thun", "Áo Sơmi", "Áo Polo"];
 
-export default function TshirtSection() {
+interface TshirtSectionProps {
+  products?: ProductItem[];
+}
+
+export default function TshirtSection({ products = [] }: TshirtSectionProps) {
   const [activeTab, setActiveTab] = useState("Áo Thun");
 
   return (
     <section id="ao-thun" className="w-full py-12 bg-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-8">
         {/* Header & Tabs */}
         <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
           <div>
@@ -60,18 +65,18 @@ export default function TshirtSection() {
                 <h3 className="mt-1 text-xl font-black uppercase tracking-tight leading-tight">
                   ÁO THUN
                 </h3>
-                <a
-                  href="#ao-thun"
+                <Link
+                  href="/products?category=ao"
                   className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-white hover:text-amber-300 transition-colors"
                 >
                   XEM NGAY
                   <ArrowRight className="h-3.5 w-3.5" />
-                </a>
+                </Link>
               </div>
             </div>
 
             {/* 4 Products next to it */}
-            {TSHIRT_PRODUCTS.slice(0, 4).map((product) => (
+            {products.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
@@ -79,9 +84,12 @@ export default function TshirtSection() {
 
         {/* Bottom "Xem tất cả" Button */}
         <div className="mt-8 flex justify-center">
-          <button className="rounded-[3px] border border-[#0b2b68] bg-transparent px-8 py-2 text-xs font-bold uppercase tracking-widest text-[#0b2b68] transition-colors hover:bg-[#0b2b68] hover:text-white cursor-pointer">
+          <Link
+            href="/products?category=ao"
+            className="rounded-[3px] border border-[#0b2b68] bg-transparent px-8 py-2 text-xs font-bold uppercase tracking-widest text-[#0b2b68] transition-colors hover:bg-[#0b2b68] hover:text-white cursor-pointer"
+          >
             Xem tất cả
-          </button>
+          </Link>
         </div>
       </div>
     </section>

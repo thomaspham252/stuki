@@ -3,10 +3,14 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import ProductCard from "@/components/product-card";
-import { FLASH_SALE_PRODUCTS } from "@/data/mock-data";
+import { ProductItem } from "@/types/product";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export default function DoubleDealSection() {
+interface DoubleDealSectionProps {
+  products?: ProductItem[];
+}
+
+export default function DoubleDealSection({ products = [] }: DoubleDealSectionProps) {
   const carouselRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -44,7 +48,7 @@ export default function DoubleDealSection() {
 
   return (
     <section id="double-deal" className="w-full py-6 sm:py-8 bg-white overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-8">
         {/* Banner Double Deal 11.11 - Chiều cao to gấp rưỡi dãy thẻ sản phẩm bên dưới (~660px vs ~442px) */}
         <div className="mb-6 sm:mb-8 w-full overflow-hidden rounded-2xl shadow-sm transition-transform hover:opacity-98">
           <a href="#double-deal" className="block relative w-full aspect-[1200/660]">
@@ -68,7 +72,7 @@ export default function DoubleDealSection() {
             onClick={handlePrev}
             aria-label="Sản phẩm trước"
             disabled={!canScrollLeft}
-            className="absolute -left-2.5 sm:-left-4 md:-left-5 top-1/2 z-30 -translate-y-1/2 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white text-zinc-800 shadow-lg border border-zinc-100 hover:bg-[#0B4DBB] hover:text-white transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
+            className="absolute -left-2.5 sm:-left-4 md:-left-5 top-1/2 z-30 -translate-y-1/2 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-[6px] bg-white text-zinc-800 shadow-md border border-zinc-200 hover:bg-[#0B4DBB] hover:text-white transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.5]" />
           </button>
@@ -79,7 +83,7 @@ export default function DoubleDealSection() {
             onClick={handleNext}
             aria-label="Sản phẩm tiếp theo"
             disabled={!canScrollRight}
-            className="absolute -right-2.5 sm:-right-4 md:-right-5 top-1/2 z-30 -translate-y-1/2 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white text-zinc-800 shadow-lg border border-zinc-100 hover:bg-[#0B4DBB] hover:text-white transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
+            className="absolute -right-2.5 sm:-right-4 md:-right-5 top-1/2 z-30 -translate-y-1/2 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-[6px] bg-white text-zinc-800 shadow-md border border-zinc-200 hover:bg-[#0B4DBB] hover:text-white transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
           >
             <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.5]" />
           </button>
@@ -95,7 +99,7 @@ export default function DoubleDealSection() {
             onScroll={updateScrollButtons}
             className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {FLASH_SALE_PRODUCTS.map((product) => (
+            {products.map((product) => (
               <div
                 key={product.id}
                 className="shrink-0 snap-start w-[calc(50%-6px)] sm:w-[calc((100%-32px)/3)] lg:w-[calc((100%-64px)/5)]"

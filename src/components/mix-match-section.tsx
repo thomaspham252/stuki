@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Plus, X } from "lucide-react";
-import { useCartStore } from "@/stores/use-cart-store";
 
 const LOOKS = [
   {
@@ -38,21 +38,6 @@ const LOOKS = [
 
 export default function MixMatchSection() {
   const [activeModal, setActiveModal] = useState<number | null>(null);
-  const { addItem, openCart } = useCartStore();
-
-  const handleAddLook = (look: (typeof LOOKS)[0]) => {
-    addItem({
-      id: `look-${look.id}`,
-      name: look.title,
-      price: look.price,
-      size: "L",
-      color: "Màu chuẩn mẫu",
-      image: look.image,
-      quantity: 1,
-    });
-    setActiveModal(null);
-    openCart();
-  };
 
   return (
     <section id="mix-match" className="w-full py-16 bg-zinc-50 border-t border-zinc-200">
@@ -135,12 +120,13 @@ export default function MixMatchSection() {
                   <p className="mt-3 text-base font-bold text-[#0b2b68]">
                     {new Intl.NumberFormat("vi-VN").format(selected.price)}đ
                   </p>
-                  <button
-                    onClick={() => handleAddLook(selected)}
-                    className="mt-4 w-full rounded-xs bg-[#0b2b68] py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 transition-colors"
+                  <Link
+                    href="/products"
+                    onClick={() => setActiveModal(null)}
+                    className="mt-4 flex w-full items-center justify-center rounded-xs bg-[#0b2b68] py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 transition-colors"
                   >
-                    Thêm set đồ này vào giỏ
-                  </button>
+                    Xem sản phẩm trong bộ sưu tập
+                  </Link>
                 </div>
               );
             })()}

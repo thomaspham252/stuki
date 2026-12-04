@@ -2,18 +2,23 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import ProductCard from "@/components/product-card";
-import { AUTUMN_PRODUCTS } from "@/data/mock-data";
+import { ProductItem } from "@/types/product";
 import { ArrowRight } from "lucide-react";
 
 const AUTUMN_TABS = ["Đồ Thu", "Hàng bán chạy", "Hàng mới"];
 
-export default function AutumnSection() {
+interface AutumnSectionProps {
+  products?: ProductItem[];
+}
+
+export default function AutumnSection({ products = [] }: AutumnSectionProps) {
   const [activeTab, setActiveTab] = useState("Đồ Thu");
 
   return (
     <section id="do-thu" className="w-full py-12 bg-zinc-50 border-t border-zinc-200">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-8">
         {/* Header & Tabs */}
         <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
           <div>
@@ -60,32 +65,35 @@ export default function AutumnSection() {
               <h3 className="mt-1 text-xl font-black uppercase tracking-tight leading-tight">
                 ĐỒ THU ĐÔNG
               </h3>
-              <a
-                href="#do-thu"
+              <Link
+                href="/products?category=do-thu"
                 className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-white hover:text-amber-300 transition-colors"
               >
                 XEM NGAY
                 <ArrowRight className="h-3.5 w-3.5" />
-              </a>
+              </Link>
             </div>
           </div>
 
           {/* Row 1: 4 Products */}
-          {AUTUMN_PRODUCTS.slice(0, 4).map((product) => (
+          {products.slice(0, 4).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
 
           {/* Row 2: 5 Products */}
-          {AUTUMN_PRODUCTS.slice(4, 9).map((product) => (
+          {products.slice(4, 9).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
         {/* Bottom "Xem tất cả" Button */}
         <div className="mt-8 flex justify-center">
-          <button className="rounded-[3px] border border-[#0b2b68] bg-transparent px-8 py-2 text-xs font-bold uppercase tracking-widest text-[#0b2b68] transition-colors hover:bg-[#0b2b68] hover:text-white cursor-pointer">
+          <Link
+            href="/products?category=do-thu"
+            className="rounded-[3px] border border-[#0b2b68] bg-transparent px-8 py-2 text-xs font-bold uppercase tracking-widest text-[#0b2b68] transition-colors hover:bg-[#0b2b68] hover:text-white cursor-pointer"
+          >
             Xem tất cả
-          </button>
+          </Link>
         </div>
       </div>
     </section>

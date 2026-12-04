@@ -16,9 +16,9 @@ const CATEGORIES = [
 ];
 
 export default function Navbar() {
-  const { openCart, totalCount } = useCartStore();
+  const { openCart, totalQuantity } = useCartStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const count = totalCount();
+  const count = totalQuantity;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-black/95">

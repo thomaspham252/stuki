@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
+import { Montserrat, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
@@ -10,6 +10,13 @@ const montserrat = Montserrat({
   subsets: ["vietnamese", "latin"],
   display: "swap",
   weight: ["300", "400", "500", "600", "700", "800", "900"],
+});
+
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
+  subsets: ["vietnamese", "latin"],
+  display: "swap",
+  weight: ["700", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -24,7 +31,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" className={`${montserrat.variable} h-full antialiased scroll-smooth`}>
+    <html
+      lang="vi"
+      className={`${montserrat.variable} ${barlowCondensed.variable} h-full antialiased scroll-smooth`}
+    >
       <body
         className="min-h-full flex flex-col bg-white text-zinc-900 font-sans"
       >

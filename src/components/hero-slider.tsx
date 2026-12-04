@@ -84,7 +84,7 @@ export default function HeroSlider() {
       <button
         onClick={prevSlide}
         aria-label="Slide trước"
-        className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/40 p-2 text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-black"
+        className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-[6px] bg-white/50 p-2 text-zinc-900 backdrop-blur-xs transition-colors hover:bg-white hover:text-black shadow-xs cursor-pointer"
       >
         <ChevronLeft className="h-6 w-6" />
       </button>
@@ -92,7 +92,7 @@ export default function HeroSlider() {
       <button
         onClick={nextSlide}
         aria-label="Slide sau"
-        className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/40 p-2 text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-black"
+        className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-[6px] bg-white/50 p-2 text-zinc-900 backdrop-blur-xs transition-colors hover:bg-white hover:text-black shadow-xs cursor-pointer"
       >
         <ChevronRight className="h-6 w-6" />
       </button>

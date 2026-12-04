@@ -8,8 +8,20 @@ import TshirtSection from "@/components/tshirt-section";
 import TrousersSection from "@/components/trousers-section";
 import MixMatchSection from "@/components/mix-match-section";
 import InstagramSection from "@/components/instagram-section";
+import { getBestsellers, getProductsByCategory } from "@/lib/products-api";
 
-export default function Home() {
+export const instant = false;
+
+export default async function Home() {
+  const [flashSaleProducts, jeansProducts, autumnProducts, tshirtProducts, trousersProducts] =
+    await Promise.all([
+      getBestsellers(8),
+      getProductsByCategory("jeans", 5),
+      getProductsByCategory("ao-khoac", 9),
+      getProductsByCategory("ao-thun", 5),
+      getProductsByCategory("quan-tay", 5),
+    ]);
+
   return (
     <div className="flex flex-col w-full">
       {/* 2. HERO BANNER full width dạng slider */}
@@ -19,19 +31,19 @@ export default function Home() {
       <PolicyBar />
 
       {/* 4. KHỐI DOUBLE DEAL 11.11 (nền xanh nhạt, bo góc) */}
-      <DoubleDealSection />
+      <DoubleDealSection products={flashSaleProducts} />
 
       {/* 5. KHỐI JEANS */}
-      <JeansSection />
+      <JeansSection products={jeansProducts} />
 
       {/* 6. KHỐI ĐỒ THU */}
-      <AutumnSection />
+      <AutumnSection products={autumnProducts} />
 
       {/* 7. KHỐI ÁO THUN */}
-      <TshirtSection />
+      <TshirtSection products={tshirtProducts} />
 
       {/* 8. KHỐI QUẦN TÂY */}
-      <TrousersSection />
+      <TrousersSection products={trousersProducts} />
 
       {/* 9. "COMBO MIX & MATCH" (4 ảnh dọc, nút hotspot +) */}
       <MixMatchSection />

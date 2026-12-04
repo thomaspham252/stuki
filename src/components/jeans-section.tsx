@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import ProductCard from "@/components/product-card";
-import { JEANS_PRODUCTS } from "@/data/mock-data";
+import { ProductItem } from "@/types/product";
 
 const JEANS_TABS = [
   "Tất cả Jeans",
@@ -12,12 +13,16 @@ const JEANS_TABS = [
   "Siêu co dãn",
 ];
 
-export default function JeansSection() {
+interface JeansSectionProps {
+  products?: ProductItem[];
+}
+
+export default function JeansSection({ products = [] }: JeansSectionProps) {
   const [activeTab, setActiveTab] = useState("Tất cả Jeans");
 
   return (
     <section id="jeans" className="w-full py-10 bg-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-8">
         {/* Banner with 2 models */}
         <div className="relative mb-8 h-48 sm:h-64 lg:h-72 w-full overflow-hidden rounded-xl bg-gradient-to-r from-sky-50 via-white to-sky-100 flex items-center justify-between px-6 sm:px-12 border border-zinc-100 shadow-2xs">
           {/* Typography */}
@@ -51,9 +56,9 @@ export default function JeansSection() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`rounded-full px-5 py-2 text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`rounded-[4px] px-5 py-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === tab
-                  ? "bg-[#0b2b68] text-white shadow-sm"
+                  ? "bg-[#0b2b68] text-white shadow-xs"
                   : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
               }`}
             >
@@ -64,16 +69,19 @@ export default function JeansSection() {
 
         {/* 5-Column Product Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-          {JEANS_PRODUCTS.slice(0, 5).map((product) => (
+          {products.slice(0, 5).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
         {/* Bottom "Xem tất cả" Button */}
         <div className="mt-8 flex justify-center">
-          <button className="rounded-[3px] border border-[#0b2b68] bg-transparent px-8 py-2 text-xs font-bold uppercase tracking-widest text-[#0b2b68] transition-colors hover:bg-[#0b2b68] hover:text-white cursor-pointer">
+          <Link
+            href="/products?category=quan"
+            className="rounded-[3px] border border-[#0b2b68] bg-transparent px-8 py-2 text-xs font-bold uppercase tracking-widest text-[#0b2b68] transition-colors hover:bg-[#0b2b68] hover:text-white cursor-pointer"
+          >
             Xem tất cả
-          </button>
+          </Link>
         </div>
       </div>
     </section>
