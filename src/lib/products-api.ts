@@ -5,7 +5,14 @@ import {
   DEFAULT_PRODUCT_BENEFITS,
 } from "@/types/product";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE_URL =
+  typeof window === "undefined"
+    ? (
+        process.env.BACKEND_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://127.0.0.1:8000"
+      ).replace(/\/+$/, "")
+    : "";
 
 interface BackendColorImage {
   id: number;

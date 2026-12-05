@@ -7,6 +7,7 @@ from app.schemas.address import validate_and_format_vn_phone
 class ShippingConfigResponse(BaseModel):
     freeship_threshold: int
     default_shipping_fee: int
+    sepay_enabled: bool = False
 
 
 class CreateOrderRequest(BaseModel):

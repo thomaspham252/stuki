@@ -29,6 +29,7 @@ from app.services.payments.sepay_gateway import (
 from app.services.payment_service import (
     cancel_expired_order_and_restock,
     cancel_locked_order_and_restock,
+    record_order_status_log,
 )
 from app.services.shipping_service import ShippingService
 
@@ -167,6 +168,12 @@ class OrderService:
         idempotency_key: Optional[str],
     ) -> Tuple[OrderResponse, Optional[str]]:
         if payload.payment_method not in ("cod", "sepay"):
+            raise AppException(
+                status_code=400,
+                field="payment_method",
+                code="PAYMENT_METHOD_UNAVAILABLE",
+            )
+        if payload.payment_method == "sepay" and not settings.is_sepay_enabled:
             raise AppException(
                 status_code=400,
                 field="payment_method",
@@ -339,6 +346,17 @@ class OrderService:
         else:
             create_cod_payment(self.db, order)
 
+        record_order_status_log(
+            self.db,
+            order_id=order.id,
+            from_status=None,
+            to_status="pending",
+            actor_type="customer" if user_id is not None else "guest",
+            changed_by_user_id=user_id,
+            actor_name="Khách hàng" if user_id is not None else "Khách vãng lai",
+            note="Tạo đơn hàng",
+        )
+
         # Clear cart items and update cart timestamp explicitly
         self.db.query(CartItem).filter(CartItem.cart_id == cart.id).delete(
             synchronize_session=False
@@ -450,10 +468,21 @@ class OrderService:
                 code="ORDER_CANNOT_BE_CANCELLED",
             )
 
+        prev_status = order.order_status
         cancel_locked_order_and_restock(
             self.db,
             order,
             pending_payment_status="cancelled",
+        )
+        record_order_status_log(
+            self.db,
+            order_id=order.id,
+            from_status=prev_status,
+            to_status="cancelled",
+            actor_type="customer" if user_id is not None else "guest",
+            changed_by_user_id=user_id,
+            actor_name="Khách hàng" if user_id is not None else "Khách vãng lai",
+            note="Khách hàng tự hủy đơn",
         )
         self.db.commit()
         self.db.refresh(order)

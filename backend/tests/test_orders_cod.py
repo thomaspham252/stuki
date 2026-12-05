@@ -141,10 +141,10 @@ def test_shipping_config_and_guest_csrf_origin_check():
 
     res_cfg = client.get("/api/v1/orders/shipping-config")
     assert res_cfg.status_code == 200
-    assert res_cfg.json() == {
-        "freeship_threshold": 399000,
-        "default_shipping_fee": 30000,
-    }
+    cfg_data = res_cfg.json()
+    assert cfg_data["freeship_threshold"] == 399000
+    assert cfg_data["default_shipping_fee"] == 30000
+    assert isinstance(cfg_data["sepay_enabled"], bool)
 
     # Guest POST /orders without Origin -> 403
     res_no_origin = client.post("/api/v1/orders", json=_valid_order_payload())

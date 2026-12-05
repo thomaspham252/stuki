@@ -13,6 +13,7 @@ class ShippingService:
         return ShippingConfigResponse(
             freeship_threshold=settings.FREESHIP_THRESHOLD,
             default_shipping_fee=settings.DEFAULT_SHIPPING_FEE,
+            sepay_enabled=settings.is_sepay_enabled,
         )
 
     @staticmethod

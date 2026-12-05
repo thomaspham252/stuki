@@ -1,6 +1,7 @@
 export interface ShippingConfig {
   freeship_threshold: number;
   default_shipping_fee: number;
+  sepay_enabled?: boolean;
 }
 
 export interface CreateOrderPayload {

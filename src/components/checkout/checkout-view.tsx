@@ -71,7 +71,8 @@ export default function CheckoutView() {
   const [note, setNote] = useState("");
 
   // Payment & Voucher state
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("sepay");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const [sepayEnabled, setSepayEnabled] = useState(false);
   const [voucherCode, setVoucherCode] = useState("");
   const [voucherNotice, setVoucherNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -133,6 +134,11 @@ export default function CheckoutView() {
         if (shipCfg) {
           setFreeshipThreshold(shipCfg.freeship_threshold);
           setShippingFeeConfig(shipCfg.default_shipping_fee);
+          const isSepay = Boolean(shipCfg.sepay_enabled);
+          setSepayEnabled(isSepay);
+          if (!isSepay) {
+            setPaymentMethod("cod");
+          }
         }
         if (addrResult.authenticated && addrResult.addresses.length > 0) {
           setSavedAddresses(addrResult.addresses);
@@ -487,7 +493,8 @@ export default function CheckoutView() {
               </h2>
 
               <div className="space-y-3">
-                {/* Option 1: SePay VietQR */}
+                {/* Option 1: SePay VietQR (only shown when enabled on server) */}
+                {sepayEnabled && (
                 <div
                   onClick={() => setPaymentMethod("sepay")}
                   className={`rounded-[6px] border transition-all cursor-pointer overflow-hidden ${
@@ -532,6 +539,7 @@ export default function CheckoutView() {
                     </div>
                   )}
                 </div>
+                )}
 
                 {/* Option 2: COD */}
                 <div

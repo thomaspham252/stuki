@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
-const backendBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const backendBase = (
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -41,6 +45,14 @@ const nextConfig: NextConfig = {
       {
         source: "/api/orders/:path*",
         destination: `${backendBase}/api/v1/orders/:path*`,
+      },
+      {
+        source: "/api/admin/:path*",
+        destination: `${backendBase}/api/v1/admin/:path*`,
+      },
+      {
+        source: "/api/v1/:path*",
+        destination: `${backendBase}/api/v1/:path*`,
       },
     ];
   },
