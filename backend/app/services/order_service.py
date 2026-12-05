@@ -13,6 +13,7 @@ from app.models.product import Product, ProductVariant
 from app.schemas.error import AppException
 from app.schemas.order import (
     CreateOrderRequest,
+    GuestOrderLookupResponse,
     OrderItemResponse,
     OrderResponse,
 )
@@ -487,3 +488,68 @@ class OrderService:
         self.db.commit()
         self.db.refresh(order)
         return self._to_response(order)
+
+    @staticmethod
+    def mask_phone(phone: str) -> str:
+        cleaned = (phone or "").strip()
+        if len(cleaned) <= 6:
+            return "*" * len(cleaned)
+        return f"{cleaned[:3]}{'*' * (len(cleaned) - 6)}{cleaned[-3:]}"
+
+    def lookup_guest_order(
+        self, order_code: str, phone: str
+    ) -> Optional[GuestOrderLookupResponse]:
+        """
+        Look up an order by order_code + phone for guest tracking.
+        Returns None if not found or phone does not match (caller handles unified error).
+        """
+        normalized_code = (order_code or "").strip().lstrip("#").upper()
+        order = (
+            self.db.query(Order)
+            .options(selectinload(Order.items))
+            .filter(Order.order_code == normalized_code)
+            .first()
+        )
+        if order is None or order.phone != phone:
+            return None
+
+        self._expire_if_needed([order])
+
+        item_responses = []
+        product_ids = list(
+            {i.product_id for i in (order.items or []) if i.product_id is not None}
+        )
+        slug_map = {}
+        if product_ids:
+            rows = (
+                self.db.query(Product.id, Product.slug)
+                .filter(Product.id.in_(product_ids), Product.status == "active")
+                .all()
+            )
+            slug_map = {pid: slug for pid, slug in rows}
+
+        for i in order.items or []:
+            item_res = OrderItemResponse.model_validate(i)
+            if i.product_id is not None:
+                item_res.product_slug = slug_map.get(i.product_id)
+            item_responses.append(item_res)
+
+        masked_addr = f"***, {order.ward_name}, {order.province_name}"
+        return GuestOrderLookupResponse(
+            order_code=order.order_code,
+            payment_method=order.payment_method,
+            order_status=order.order_status,
+            payment_status=order.payment_status,
+            shipping_status=order.shipping_status,
+            tracking_code=order.tracking_code,
+            masked_phone=self.mask_phone(order.phone),
+            masked_address=masked_addr,
+            subtotal=float(order.subtotal),
+            shipping_fee=float(order.shipping_fee),
+            discount_amount=float(order.discount_amount),
+            total_amount=float(order.total_amount),
+            paid_at=order.paid_at,
+            created_at=order.created_at,
+            updated_at=order.updated_at,
+            items=item_responses,
+        )

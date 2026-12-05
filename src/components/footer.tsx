@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Phone, MapPin, CheckCircle2 } from "lucide-react";
 
 export default function Footer() {
@@ -73,7 +74,7 @@ export default function Footer() {
               <li><a href="#" className="hover:text-white transition-colors">Chính sách đổi trả trong 15 ngày</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Chính sách bảo hành trọn đời</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Bảng quy chuẩn chọn size chuẩn</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Tra cứu tiến độ đơn hàng</a></li>
+              <li><Link href="/orders/lookup" className="hover:text-white transition-colors">Tra cứu tiến độ đơn hàng</Link></li>
               <li><a href="#" className="hover:text-white transition-colors">Chính sách bảo mật thông tin</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Câu hỏi thường gặp (FAQs)</a></li>
             </ul>

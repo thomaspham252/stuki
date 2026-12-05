@@ -94,3 +94,46 @@ class OrderResponse(BaseModel):
 
     items: List[OrderItemResponse] = []
     sepay_qr: Optional[SepayQrInfo] = None
+
+
+class GuestOrderLookupRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    order_code: str = Field(..., min_length=3, max_length=50)
+    phone: str = Field(..., min_length=8, max_length=20)
+
+    @field_validator("order_code")
+    @classmethod
+    def normalize_order_code(cls, v: str) -> str:
+        cleaned = (v or "").strip().lstrip("#").upper()
+        if not cleaned:
+            raise ValueError("Mã đơn hàng không hợp lệ")
+        return cleaned
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        return validate_and_format_vn_phone(v)
+
+
+class GuestOrderLookupResponse(BaseModel):
+    order_code: str
+    payment_method: str
+    order_status: str
+    payment_status: str
+    shipping_status: Optional[str] = None
+    tracking_code: Optional[str] = None
+
+    masked_phone: str
+    masked_address: str
+
+    subtotal: float
+    shipping_fee: float
+    discount_amount: float
+    total_amount: float
+
+    paid_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+
+    items: List[OrderItemResponse] = []

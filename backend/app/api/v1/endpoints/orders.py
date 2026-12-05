@@ -1,12 +1,20 @@
 from typing import List, Optional
-from fastapi import APIRouter, Cookie, Depends, Header, Response, status
+from fastapi import APIRouter, Cookie, Depends, Header, Request, Response, status
 from sqlalchemy.orm import Session
 from app.api.deps import get_current_user_optional
 from app.core.config import settings
+from app.core.rate_limit import (
+    extract_client_ip,
+    lookup_ip_limiter,
+    lookup_order_fail_limiter,
+)
 from app.database.session import get_db
 from app.models.user import User
+from app.schemas.error import AppException
 from app.schemas.order import (
     CreateOrderRequest,
+    GuestOrderLookupRequest,
+    GuestOrderLookupResponse,
     OrderResponse,
     ShippingConfigResponse,
 )
@@ -22,6 +30,48 @@ def get_shipping_config():
     Public endpoint returning shipping fee threshold and default flat fee.
     """
     return ShippingService.get_config()
+
+
+# Declared BEFORE /{order_code} so "lookup" is never matched as order_code
+@router.post("/lookup", response_model=GuestOrderLookupResponse)
+def lookup_guest_order(
+    payload: GuestOrderLookupRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """
+    Public guest order lookup by order_code + phone.
+    Protected by Origin middleware + per-IP and per-order_code rate limiters.
+    Returns masked phone/address and identical error message for wrong code or phone.
+    """
+    client_ip = extract_client_ip(request)
+    if not lookup_ip_limiter.hit(client_ip):
+        raise AppException(
+            status_code=429,
+            field="general",
+            code="RATE_LIMITED",
+        )
+
+    if lookup_order_fail_limiter.is_limited(payload.order_code):
+        raise AppException(
+            status_code=429,
+            field="general",
+            code="RATE_LIMITED",
+        )
+
+    result = OrderService(db).lookup_guest_order(
+        order_code=payload.order_code,
+        phone=payload.phone,
+    )
+    if result is None:
+        lookup_order_fail_limiter.hit(payload.order_code)
+        raise AppException(
+            status_code=404,
+            field="order",
+            code="ORDER_LOOKUP_NOT_FOUND",
+        )
+
+    return result
 
 
 @router.get("", response_model=List[OrderResponse])

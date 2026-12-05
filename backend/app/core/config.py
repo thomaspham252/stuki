@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     GUEST_ORDER_COOKIE_NAME: str = "guest_order_token"
     GUEST_ORDER_COOKIE_MAX_AGE: int = 2592000  # 30 days
 
+    # Guest Order Lookup Rate Limiting (in-memory per process)
+    ORDER_LOOKUP_IP_MAX_ATTEMPTS: int = 30
+    ORDER_LOOKUP_IP_WINDOW_SECONDS: int = 60
+    ORDER_LOOKUP_ORDER_FAIL_MAX_ATTEMPTS: int = 5
+    ORDER_LOOKUP_ORDER_FAIL_WINDOW_SECONDS: int = 300
+
     # SePay Settings (optional: leave all 4 empty to disable SePay and keep COD only)
     SEPAY_ORDER_EXPIRE_MINUTES: int = 15
     SEPAY_BANK_CODE: str = ""

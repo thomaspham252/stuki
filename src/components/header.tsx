@@ -1,14 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/use-cart-store";
+import { useAuthStore } from "@/stores/use-auth-store";
 import {
   Search,
   User,
   ShoppingBag,
   ChevronDown,
+  LogIn,
+  Package,
   Menu,
   X,
 } from "lucide-react";
@@ -76,15 +79,42 @@ const TRENDING_KEYWORDS = [
 export default function Header() {
   const router = useRouter();
   const { openCart, totalQuantity, fetchCart } = useCartStore();
+  const { isAuthenticated, fetchCurrentUser } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const count = totalQuantity;
 
   useEffect(() => {
     void fetchCart();
-  }, [fetchCart]);
+    void fetchCurrentUser();
+  }, [fetchCart, fetchCurrentUser]);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(e.target as Node)
+      ) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [accountMenuOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -309,15 +339,67 @@ export default function Header() {
           </button>
 
           {/* User Account */}
-          <Link
-            href="/profile"
-            title="Tài khoản của tôi"
-            className="p-1.5 hover:text-[#0b2b68] transition-colors relative"
-            aria-label="Tài khoản của tôi"
-          >
-            <User className="h-5 w-5" />
-            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              href="/profile"
+              title="Tài khoản của tôi"
+              className="p-1.5 hover:text-[#0b2b68] transition-colors relative"
+              aria-label="Tài khoản của tôi"
+            >
+              <User className="h-5 w-5" />
+              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
+            </Link>
+          ) : (
+            <div ref={accountMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen((prev) => !prev)}
+                aria-expanded={accountMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Tài khoản và tra cứu đơn hàng"
+                title="Tài khoản / Đơn hàng"
+                className="p-1.5 hover:text-[#0b2b68] transition-colors cursor-pointer"
+              >
+                <User className="h-5 w-5" />
+              </button>
+
+              {accountMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-200 bg-white py-2 shadow-xl z-50"
+                >
+                  <Link
+                    href="/login"
+                    role="menuitem"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 hover:text-[#0B2A6F]"
+                  >
+                    <LogIn className="h-4 w-4 text-[#0B2A6F]" />
+                    Đăng nhập / Đăng ký
+                  </Link>
+                  <div className="my-1 border-t border-slate-100" />
+                  <Link
+                    href="/orders"
+                    role="menuitem"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0B2A6F]"
+                  >
+                    <Package className="h-4 w-4 text-slate-500" />
+                    Đơn hàng trên trình duyệt
+                  </Link>
+                  <Link
+                    href="/orders/lookup"
+                    role="menuitem"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0B2A6F]"
+                  >
+                    <Search className="h-4 w-4 text-slate-500" />
+                    Tra cứu bằng mã đơn &amp; SĐT
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Cart Bag with badge */}
           <button
@@ -441,7 +523,7 @@ export default function Header() {
                 {/* Right: Account, Wishlist, Cart + Close */}
                 <div className="flex items-center gap-3 sm:gap-4 pt-2 text-zinc-700 shrink-0">
                   <Link
-                    href="/profile"
+                    href={isAuthenticated ? "/profile" : "/login"}
                     onClick={() => setSearchOpen(false)}
                     className="hidden sm:inline-flex p-1.5 hover:text-[#0b2b68] transition-colors"
                     aria-label="Tài khoản"

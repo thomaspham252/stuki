@@ -1,4 +1,9 @@
-import { CreateOrderPayload, OrderResponse, ShippingConfig } from "@/types/order";
+import {
+  CreateOrderPayload,
+  GuestOrderLookupResult,
+  OrderResponse,
+  ShippingConfig,
+} from "@/types/order";
 
 const ERROR_CODE_MESSAGES: Record<string, string> = {
   EMPTY_CART: "Giỏ hàng của bạn đang trống.",
@@ -10,6 +15,10 @@ const ERROR_CODE_MESSAGES: Record<string, string> = {
   PAYMENT_METHOD_UNAVAILABLE: "Phương thức thanh toán hiện không khả dụng.",
   ORDER_CANNOT_BE_CANCELLED: "Đơn hàng không thể hủy ở trạng thái hiện tại.",
   ORDER_NOT_FOUND: "Không tìm thấy đơn hàng.",
+  ORDER_LOOKUP_NOT_FOUND:
+    "Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại đã nhập.",
+  RATE_LIMITED:
+    "Bạn đã tra cứu quá nhiều lần. Vui lòng thử lại sau ít phút.",
 };
 
 function extractApiErrorMessage(data: unknown, fallback: string): string {
@@ -103,4 +112,27 @@ export async function cancelOrder(orderCode: string): Promise<OrderResponse> {
     throw new Error(extractApiErrorMessage(data, "Không thể hủy đơn hàng. Vui lòng thử lại."));
   }
   return data as OrderResponse;
+}
+
+export async function lookupGuestOrder(payload: {
+  order_code: string;
+  phone: string;
+}): Promise<GuestOrderLookupResult> {
+  const res = await fetch("/api/orders/lookup", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(
+      extractApiErrorMessage(
+        data,
+        "Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại đã nhập."
+      )
+    );
+  }
+  return data as GuestOrderLookupResult;
 }

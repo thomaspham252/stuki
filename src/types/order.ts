@@ -71,3 +71,22 @@ export interface OrderResponse {
   items: OrderItemResponse[];
   sepay_qr: SepayQrInfo | null;
 }
+
+export interface GuestOrderLookupResult {
+  order_code: string;
+  payment_method: "cod" | "sepay" | string;
+  order_status: string;
+  payment_status: string;
+  shipping_status?: string | null;
+  tracking_code?: string | null;
+  masked_phone: string;
+  masked_address: string;
+  subtotal: number;
+  shipping_fee: number;
+  discount_amount: number;
+  total_amount: number;
+  paid_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  items: OrderItemResponse[];
+}
