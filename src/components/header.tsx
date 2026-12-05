@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/use-cart-store";
 import { useAuthStore } from "@/stores/use-auth-store";
 import {
@@ -78,8 +78,6 @@ const TRENDING_KEYWORDS = [
 
 export default function Header() {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { openCart, totalQuantity, fetchCart } = useCartStore();
   const { isAuthenticated, fetchCurrentUser } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -89,11 +87,6 @@ export default function Header() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const count = totalQuantity;
-  const isOrdersPage =
-    pathname === "/orders" ||
-    (pathname?.startsWith("/orders/") ?? false) ||
-    (pathname?.startsWith("/profile/orders") ?? false) ||
-    (pathname === "/profile" && searchParams.get("tab") === "order-history");
 
   useEffect(() => {
     void fetchCart();
@@ -330,8 +323,8 @@ export default function Header() {
           </div>
         </nav>
 
-        {/* Right: Actions (Search, Account, Orders, Cart) */}
-        <div className="flex items-center gap-2 sm:gap-4 text-zinc-700 shrink-0">
+        {/* Right: Actions (Search, Account, Wishlist, Cart) */}
+        <div className="flex items-center gap-3 sm:gap-4 text-zinc-700">
           {/* Search Trigger */}
           <button
             type="button"
@@ -407,24 +400,6 @@ export default function Header() {
               )}
             </div>
           )}
-
-          {/* Orders Icon (next to Cart) */}
-          <Link
-            href={isAuthenticated ? "/profile?tab=order-history" : "/orders"}
-            title="Đơn hàng"
-            aria-label="Đơn hàng"
-            aria-current={isOrdersPage ? "page" : undefined}
-            className={`relative rounded-lg p-1.5 transition-colors ${
-              isOrdersPage
-                ? "bg-sky-50 text-[#0B2A6F] ring-1 ring-[#0B2A6F]/25"
-                : "hover:text-[#0b2b68]"
-            }`}
-          >
-            <Package className="h-5 w-5" />
-            {isOrdersPage && (
-              <span className="absolute -bottom-0.5 left-1/2 h-1 w-3 -translate-x-1/2 rounded-full bg-[#0B2A6F]" />
-            )}
-          </Link>
 
           {/* Cart Bag with badge */}
           <button
