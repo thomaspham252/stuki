@@ -38,7 +38,7 @@ export default function InstagramSection() {
             FOLLOW US
           </div>
           <h2 className="mt-1 text-xl sm:text-2xl font-black uppercase tracking-tight text-zinc-950">
-            @ICONDENIM.OFFICIAL
+            @STUKI.OFFICIAL
           </h2>
         </div>
 

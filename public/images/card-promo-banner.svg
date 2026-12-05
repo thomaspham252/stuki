@@ -2,9 +2,9 @@
   <!-- Background Deep Royal Blue #0B4DBB -->
   <rect width="360" height="48" fill="#0B4DBB" />
 
-  <!-- Left Side: DOUBLE DEAL 11.11 -->
-  <text x="12" y="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-style="italic" font-size="9.5" fill="#BAE6FD" letter-spacing="0.8">DOUBLE DEAL</text>
-  <text x="12" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="26" fill="#FFFFFF" letter-spacing="-0.5">11.11</text>
+  <!-- Left Side: STUKI COLLECTION -->
+  <text x="12" y="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-style="italic" font-size="9.5" fill="#BAE6FD" letter-spacing="0.8">STUKI</text>
+  <text x="12" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="22" fill="#FFFFFF" letter-spacing="-0.5">ƯU ĐÃI</text>
 
   <!-- Right Side: SALE UP TO +50% -->
   <g transform="translate(348, 0)">

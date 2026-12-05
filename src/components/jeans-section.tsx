@@ -32,7 +32,7 @@ export default function JeansSection({ products = [] }: JeansSectionProps) {
             </span>
             <h2 className="mt-1 text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#0b2b68]">
               TÌM JEANS <br />
-              <span className="text-black">ĐẾN ICONDENIM</span>
+              <span className="text-black">ĐẾN STUKI</span>
             </h2>
             <p className="mt-2 text-xs sm:text-sm text-zinc-600 font-medium">
               Thiết kế tôn dáng chuẩn người Việt • Công nghệ TechUrban siêu co giãn

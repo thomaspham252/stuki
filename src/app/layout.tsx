@@ -19,9 +19,9 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "ICONDENIM® | Thời Trang Nam Cao Cấp - Double Deal 11.11",
+  title: "STUKI® | Thời Trang Nam Cao Cấp",
   description:
-    "ICONDENIM - Thương hiệu thời trang nam hiện đại. Quần Jeans TechUrban, Đồ Thu Đông, Áo Thun, Quần Tây, Sportcation Collection.",
+    "STUKI - Thương hiệu thời trang nam hiện đại. Quần Jeans TechUrban, Đồ Thu Đông, Áo Thun, Quần Tây, Sportcation Collection.",
 };
 
 export default function RootLayout({

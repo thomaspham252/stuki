@@ -275,7 +275,7 @@ export default function RegisterForm() {
               >
                 Điều khoản sử dụng
               </a>{" "}
-              của ICONDENIM.
+              của STUKI.
             </span>
           }
           error={errors.agreeTerms}

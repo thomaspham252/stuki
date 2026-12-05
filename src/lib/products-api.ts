@@ -290,12 +290,16 @@ export async function getProductDetail(idOrSlug: string): Promise<ProductDetailT
  * Fetch best seller products from FastAPI Backend.
  * Returns empty array if backend is unavailable.
  */
-export async function getBestsellers(limit = 8): Promise<ProductItem[]> {
+export async function getBestsellers(
+  limit = 8,
+  options?: { noStore?: boolean }
+): Promise<ProductItem[]> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/products/bestsellers?limit=${limit}`, {
-      next: { revalidate: 60 },
-      headers: { Accept: "application/json" },
-    });
+    const fetchOpts: RequestInit & { next?: { revalidate: number } } = options?.noStore
+      ? { cache: "no-store", headers: { Accept: "application/json" } }
+      : { next: { revalidate: 60 }, headers: { Accept: "application/json" } };
+
+    const res = await fetch(`${API_BASE_URL}/api/v1/products/bestsellers?limit=${limit}`, fetchOpts);
 
     if (res.ok) {
       const cards: BackendProductCard[] = await res.json();
@@ -314,17 +318,22 @@ export async function getBestsellers(limit = 8): Promise<ProductItem[]> {
  * Fetch products by category slug with pagination from FastAPI Backend.
  * Returns empty array if backend is unavailable.
  */
-export async function getProductsByCategory(categorySlug?: string, limit = 8): Promise<ProductItem[]> {
+export async function getProductsByCategory(
+  categorySlug?: string,
+  limit = 8,
+  options?: { noStore?: boolean }
+): Promise<ProductItem[]> {
   try {
     const query = new URLSearchParams({ page_size: String(limit) });
     if (categorySlug) {
       query.set("category", categorySlug);
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/v1/products?${query.toString()}`, {
-      next: { revalidate: 60 },
-      headers: { Accept: "application/json" },
-    });
+    const fetchOpts: RequestInit & { next?: { revalidate: number } } = options?.noStore
+      ? { cache: "no-store", headers: { Accept: "application/json" } }
+      : { next: { revalidate: 60 }, headers: { Accept: "application/json" } };
+
+    const res = await fetch(`${API_BASE_URL}/api/v1/products?${query.toString()}`, fetchOpts);
 
     if (res.ok) {
       const data: { items: BackendProductCard[] } = await res.json();

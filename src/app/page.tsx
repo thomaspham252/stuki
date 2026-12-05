@@ -1,4 +1,5 @@
 import React from "react";
+import { connection } from "next/server";
 import HeroSlider from "@/components/hero-slider";
 import PolicyBar from "@/components/policy-bar";
 import DoubleDealSection from "@/components/double-deal-section";
@@ -13,13 +14,14 @@ import { getBestsellers, getProductsByCategory } from "@/lib/products-api";
 export const instant = false;
 
 export default async function Home() {
+  await connection();
   const [flashSaleProducts, jeansProducts, autumnProducts, tshirtProducts, trousersProducts] =
     await Promise.all([
-      getBestsellers(8),
-      getProductsByCategory("jeans", 5),
-      getProductsByCategory("ao-khoac", 9),
-      getProductsByCategory("ao-thun", 5),
-      getProductsByCategory("quan-tay", 5),
+      getBestsellers(8, { noStore: true }),
+      getProductsByCategory("jeans", 5, { noStore: true }),
+      getProductsByCategory("ao-khoac", 9, { noStore: true }),
+      getProductsByCategory("ao-thun", 5, { noStore: true }),
+      getProductsByCategory("quan-tay", 5, { noStore: true }),
     ]);
 
   return (

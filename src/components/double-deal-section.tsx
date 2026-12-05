@@ -2,9 +2,10 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import ProductCard from "@/components/product-card";
 import { ProductItem } from "@/types/product";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 
 interface DoubleDealSectionProps {
   products?: ProductItem[];
@@ -49,19 +50,88 @@ export default function DoubleDealSection({ products = [] }: DoubleDealSectionPr
   return (
     <section id="double-deal" className="w-full py-6 sm:py-8 bg-white overflow-hidden">
       <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-8">
-        {/* Banner Double Deal 11.11 - Chiều cao to gấp rưỡi dãy thẻ sản phẩm bên dưới (~660px vs ~442px) */}
-        <div className="mb-6 sm:mb-8 w-full overflow-hidden rounded-2xl shadow-sm transition-transform hover:opacity-98">
-          <a href="#double-deal" className="block relative w-full aspect-[1200/660]">
-            <Image
-              src="/images/double-deal-banner.svg"
-              alt="Double Deal 11.11 Banner - Sale Up To 50%"
-              fill
-              priority
-              sizes="(max-width: 1280px) 100vw, 1280px"
-              className="object-cover object-center w-full h-full"
-              unoptimized
-            />
-          </a>
+        {/* Banner STUKI New Season Offer - dùng Next/Image trực tiếp tránh lỗi ảnh SVG bị chặn */}
+        <div className="mb-6 sm:mb-8 w-full overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-br from-[#F0F7FF] via-[#E1EFFD] to-[#D2E6FA] shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center p-5 sm:p-8 lg:p-10">
+            {/* Left: Model Photo */}
+            <div className="lg:col-span-4">
+              <div className="relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-[4/5] w-full overflow-hidden rounded-xl border-4 border-white shadow-md bg-slate-200">
+                <Image
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop"
+                  alt="STUKI Men Collection"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 360px"
+                  className="object-cover object-top"
+                />
+                <div className="absolute bottom-3 left-3 rounded-full bg-[#0B2A6F]/90 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                  STUKI MEN COLLECTION
+                </div>
+              </div>
+            </div>
+
+            {/* Center: Offer Copy */}
+            <div className="lg:col-span-5 space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2A6F] px-3.5 py-1.5 text-[11px] font-black uppercase tracking-widest text-white">
+                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                STUKI COLLECTION
+              </span>
+
+              <div>
+                <p className="text-3xl sm:text-5xl font-black tracking-tight text-[#0B2A6F] uppercase leading-none">
+                  ƯU ĐÃI MÙA MỚI
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="rounded-md bg-[#E60012] px-3 py-1 text-xs font-black uppercase tracking-wider text-white">
+                    SALE UP TO
+                  </span>
+                  <span className="text-3xl sm:text-4xl font-black text-[#0B2A6F] tracking-tight">
+                    +50%
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-sm font-medium text-slate-600">
+                Ưu đãi dành riêng cho bộ sưu tập áo thun, sơ mi, áo khoác và quần jeans STUKI.
+              </p>
+
+              <ul className="space-y-2 text-xs sm:text-sm font-semibold text-slate-800">
+                <li className="flex items-center gap-2.5">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0B2A6F] text-white">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                  Miễn phí giao hàng toàn quốc đơn từ 399K
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0B2A6F] text-white">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                  Đổi trả miễn phí tận nhà trong 30 ngày
+                </li>
+              </ul>
+            </div>
+
+            {/* Right: CTA Card */}
+            <div className="lg:col-span-3">
+              <div className="rounded-2xl bg-white p-5 sm:p-6 shadow-md border border-sky-100 space-y-4">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  ƯU ĐÃI THÀNH VIÊN STUKI
+                </div>
+                <div className="rounded-xl border border-dashed border-[#0B2A6F]/30 bg-sky-50/70 p-3.5">
+                  <div className="text-lg font-black text-[#0B2A6F]">FREESHIP 399K</div>
+                  <div className="mt-0.5 text-xs text-slate-600">
+                    Áp dụng tự động tại bước thanh toán
+                  </div>
+                </div>
+                <Link
+                  href="/collections/all"
+                  className="flex w-full items-center justify-center rounded-xl bg-[#0B2A6F] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-[#092259] transition-colors"
+                >
+                  KHÁM PHÁ NGAY
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Khu vực Carousel sản phẩm có hiệu ứng trượt ngang mượt mà (Smooth Slide) */}

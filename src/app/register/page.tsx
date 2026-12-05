@@ -13,7 +13,7 @@ export default function RegisterPage() {
     <AuthLayout
       mode="register"
       title="ĐĂNG KÝ THÀNH VIÊN"
-      subtitle="Tham gia ICONDENIM Membership để nhận ưu đãi sinh nhật và tích điểm mọi đơn hàng."
+      subtitle="Tham gia STUKI Membership để nhận ưu đãi sinh nhật và tích điểm mọi đơn hàng."
     >
       <RegisterForm />
     </AuthLayout>

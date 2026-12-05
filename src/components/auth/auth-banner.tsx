@@ -13,7 +13,7 @@ export default function AuthBanner({ mode }: AuthBannerProps) {
   const isLogin = mode === "login";
   const tagline = isLogin
     ? AUTH_BRAND_CONTENT.tagline
-    : "Tham gia ICONDENIM Membership ngay hôm nay để tích điểm thăng hạng và tận hưởng mọi đặc quyền mua sắm.";
+    : "Tham gia STUKI Membership ngay hôm nay để tích điểm thăng hạng và tận hưởng mọi đặc quyền mua sắm.";
   return (
     <div className="relative w-full h-full min-h-[580px] lg:min-h-full flex flex-col justify-between p-6 sm:p-7 lg:p-8 text-white overflow-hidden select-none bg-[#08101E]">
       {/* 
@@ -23,7 +23,7 @@ export default function AuthBanner({ mode }: AuthBannerProps) {
       */}
       <Image
         src="/images/auth-banner-clean-bg.jpg"
-        alt="ICONDENIM FW26 Collection - The Chiller. The Cheerier."
+        alt="STUKI FW26 Collection - The Chiller. The Cheerier."
         fill
         priority
         sizes="(max-width: 1024px) 100vw, 42vw"

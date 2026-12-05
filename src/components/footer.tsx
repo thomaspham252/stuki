@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, Phone, MapPin, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Phone, MapPin, CheckCircle2 } from "lucide-react";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -36,7 +36,7 @@ export default function Footer() {
             {/* Newsletter form */}
             <div className="pt-2">
               <span className="block text-xs font-bold uppercase tracking-wider text-white mb-2">
-                Đăng ký nhận ưu đãi 11.11
+                Đăng ký nhận ưu đãi mới nhất
               </span>
               {subscribed ? (
                 <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-medium">
@@ -117,53 +117,29 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Phương thức thanh toán & Chứng nhận */}
+          {/* Col 4: Phương thức thanh toán & Lưu ý thử nghiệm */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-white mb-4">
               PHƯƠNG THỨC THANH TOÁN
             </h4>
             <div className="flex flex-wrap gap-2 mb-6">
-              <span className="rounded-xs bg-white px-2.5 py-1 text-[11px] font-bold text-blue-900 shadow-xs">
-                VNPAY
-              </span>
               <span className="rounded-xs bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-900 shadow-xs">
                 COD
               </span>
-              <span className="rounded-xs bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 shadow-xs">
-                VISA / MASTER
-              </span>
-              <span className="rounded-xs bg-white px-2.5 py-1 text-[11px] font-bold text-pink-700 shadow-xs">
-                MOMO
+              <span className="rounded-xs bg-white px-2.5 py-1 text-[11px] font-bold text-[#0B2A6F] shadow-xs">
+                SEPAY VIETQR
               </span>
             </div>
 
-            <h4 className="text-xs font-bold uppercase tracking-widest text-white mb-3">
-              CHỨNG NHẬN BẢO VỆ
-            </h4>
-            <div className="flex items-center gap-3">
-              <div className="rounded-xs border border-sky-400/40 bg-sky-950/40 px-3 py-1.5 text-center">
-                <span className="block text-[10px] font-bold uppercase text-sky-300">
-                  ĐÃ THÔNG BÁO
-                </span>
-                <span className="block text-[9px] font-bold text-white">
-                  BỘ CÔNG THƯƠNG
-                </span>
-              </div>
-              <div className="rounded-xs border border-emerald-400/40 bg-emerald-950/40 px-3 py-1.5 text-center">
-                <span className="block text-[10px] font-bold uppercase text-emerald-300">
-                  DMCA
-                </span>
-                <span className="block text-[9px] font-bold text-white">
-                  PROTECTED
-                </span>
-              </div>
+            <div className="rounded-md border border-amber-400/40 bg-amber-500/10 px-3.5 py-2.5 text-amber-200 leading-relaxed">
+              Website thử nghiệm, không bán hàng thật
             </div>
           </div>
         </div>
 
         {/* Bottom Copyright */}
         <div className="mt-12 pt-6 border-t border-sky-900/40 text-center text-[11px] text-zinc-400">
-          © 2026 ICONDENIM VIỆT NAM. Tất cả quyền được bảo lưu. Thiết kế và phát triển với Next.js 16.
+          © 2026 STUKI VIỆT NAM. Tất cả quyền được bảo lưu. Thiết kế và phát triển với Next.js 16.
         </div>
       </div>
     </footer>
