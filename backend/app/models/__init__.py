@@ -13,7 +13,7 @@ from app.models.product import (
 )
 from app.models.cart import Cart, CartItem
 from app.models.address import Province, Ward, UserAddress
-from app.models.order import Order, OrderItem, Payment
+from app.models.order import Order, OrderItem, Payment, OrderStatusLog
 
 __all__ = [
     "User",
@@ -35,4 +35,5 @@ __all__ = [
     "Order",
     "OrderItem",
     "Payment",
+    "OrderStatusLog",
 ]

@@ -313,19 +313,31 @@ export default function OrderDetailView({ orderCode }: OrderDetailViewProps) {
                 <span className="text-xs text-slate-500 sm:mt-1.5">
                   {order.payment_status === "expired"
                     ? "Hết hạn thanh toán"
-                    : "Đơn hàng đã hủy"}
+                    : order.payment_status === "refund_pending"
+                      ? "Đang chờ hoàn tiền"
+                      : order.payment_status === "refunded"
+                        ? "Đã hoàn tiền"
+                        : "Đơn hàng đã hủy"}
                 </span>
               </div>
 
               {/* Middle Message */}
               <div className="flex-1 min-w-0 space-y-1">
                 <h2 className="text-sm sm:text-base font-semibold text-slate-900">
-                  Đơn hàng đã bị hủy
+                  {order.payment_status === "refund_pending"
+                    ? "Đơn hàng đã bị hủy — đang chờ hoàn tiền"
+                    : order.payment_status === "refunded"
+                      ? "Đơn hàng đã bị hủy — đã hoàn tiền"
+                      : "Đơn hàng đã bị hủy"}
                 </h2>
                 <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                   {order.payment_status === "expired"
                     ? "Quá 15 phút chưa thanh toán nên hệ thống đã tự động hủy đơn. Sản phẩm đã được trả về kho, bạn có thể đặt lại nếu vẫn muốn mua."
-                    : "Đơn hàng đã được hủy và hoàn trả số lượng sản phẩm về kho. Bạn có thể đặt lại nếu vẫn muốn mua."}
+                    : order.payment_status === "refund_pending"
+                      ? "Đơn hàng đã thanh toán này đã được hủy và đang chờ bộ phận hỗ trợ xử lý hoàn tiền cho bạn."
+                      : order.payment_status === "refunded"
+                        ? "Đơn hàng đã bị hủy và khoản thanh toán của bạn đã được ghi nhận hoàn tiền."
+                        : "Đơn hàng đã được hủy và hoàn trả số lượng sản phẩm về kho. Bạn có thể đặt lại nếu vẫn muốn mua."}
                 </p>
               </div>
 

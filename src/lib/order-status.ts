@@ -47,6 +47,20 @@ export function getOrderStatusMeta(order: OrderResponse): OrderStatusMeta {
   const tab = getOrderTab(order);
 
   if (tab === "cancelled") {
+    if (order.payment_status === "refund_pending") {
+      return {
+        tab,
+        label: "Cần hoàn tiền",
+        badgeClass: "bg-amber-50 text-amber-800 border border-amber-200/80",
+      };
+    }
+    if (order.payment_status === "refunded") {
+      return {
+        tab,
+        label: "Đã hoàn tiền",
+        badgeClass: "bg-slate-100 text-slate-700 border border-slate-200",
+      };
+    }
     return {
       tab,
       label: order.payment_status === "expired" ? "Hết hạn thanh toán" : "Đã hủy",
@@ -88,8 +102,10 @@ export function getOrderStatusMeta(order: OrderResponse): OrderStatusMeta {
   };
 }
 
-export function getPaymentStatusLabel(order: OrderResponse): string {
+export function getPaymentStatusLabel(order: Pick<OrderResponse, "payment_status" | "payment_method">): string {
   if (order.payment_status === "paid") return "Đã thanh toán";
+  if (order.payment_status === "refund_pending") return "Cần hoàn tiền";
+  if (order.payment_status === "refunded") return "Đã hoàn tiền";
   if (order.payment_status === "expired") return "Quá hạn thanh toán";
   return order.payment_method === "sepay" ? "Chờ chuyển khoản" : "Thanh toán khi nhận hàng";
 }

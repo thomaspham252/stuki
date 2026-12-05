@@ -87,3 +87,19 @@ def get_current_user(
         )
 
     return user
+
+
+def get_current_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Require an authenticated user with role == 'admin'.
+    Returns 401 if unauthenticated (via get_current_user), 403 if not admin.
+    """
+    if current_user.role != "admin":
+        raise AppException(
+            status_code=403,
+            field="role",
+            code="FORBIDDEN",
+        )
+    return current_user

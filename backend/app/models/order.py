@@ -58,11 +58,18 @@ class Order(Base):
 
     payment_expires_at = Column(DateTime(timezone=True), nullable=True)
     paid_at = Column(DateTime(timezone=True), nullable=True)
+    restocked_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
 
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
     payments = relationship("Payment", back_populates="order", cascade="all, delete-orphan")
+    status_logs = relationship(
+        "OrderStatusLog",
+        back_populates="order",
+        cascade="all, delete-orphan",
+        order_by="OrderStatusLog.created_at.asc(), OrderStatusLog.id.asc()",
+    )
 
     __table_args__ = (
         Index("idx_orders_user_id", "user_id"),
@@ -138,4 +145,32 @@ class Payment(Base):
             postgresql_where=text("status = 'paid' AND order_id IS NOT NULL"),
         ),
         Index("idx_payments_order_id", "order_id"),
+    )
+
+
+class OrderStatusLog(Base):
+    __tablename__ = "order_status_logs"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    order_id = Column(
+        BigInteger,
+        ForeignKey("orders.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    from_status = Column(String(30), nullable=True)
+    to_status = Column(String(30), nullable=False)
+    actor_type = Column(String(20), nullable=False)  # system, customer, guest, admin, webhook
+    changed_by_user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    actor_name = Column(String(150), nullable=True)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    order = relationship("Order", back_populates="status_logs")
+
+    __table_args__ = (
+        Index("idx_order_status_logs_order_id", "order_id"),
     )

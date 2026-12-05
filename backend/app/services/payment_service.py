@@ -6,7 +6,7 @@ from typing import Any, Dict, Optional
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 from app.core.config import settings
-from app.models.order import Order, OrderItem, Payment
+from app.models.order import Order, OrderItem, Payment, OrderStatusLog
 from app.models.product import ProductVariant
 from app.services.payments.sepay_gateway import extract_order_code_from_sepay
 
@@ -19,30 +19,44 @@ def _ensure_utc(dt: datetime) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
-def cancel_locked_order_and_restock(
+def record_order_status_log(
+    db: Session,
+    *,
+    order_id: int,
+    from_status: Optional[str],
+    to_status: str,
+    actor_type: str,
+    changed_by_user_id: Optional[int] = None,
+    actor_name: Optional[str] = None,
+    note: Optional[str] = None,
+) -> OrderStatusLog:
+    log_entry = OrderStatusLog(
+        order_id=order_id,
+        from_status=from_status,
+        to_status=to_status,
+        actor_type=actor_type,
+        changed_by_user_id=changed_by_user_id,
+        actor_name=actor_name,
+        note=note,
+    )
+    db.add(log_entry)
+    return log_entry
+
+
+def restock_locked_order_items(
     db: Session,
     order: Order,
     *,
-    payment_status: Optional[str] = None,
-    pending_payment_status: str = "cancelled",
-) -> None:
+    now: Optional[datetime] = None,
+) -> bool:
     """
-    Shared helper to cancel an already-locked Order, update its pending Payment rows,
-    and restock all variant quantities in ascending variant_id order.
-    Caller MUST hold a FOR UPDATE lock on `order`.
+    Restock all variant quantities of an already-locked Order exactly once.
+    Returns True if restocked, False if already restocked earlier.
     """
-    order.order_status = "cancelled"
-    if payment_status is not None:
-        order.payment_status = payment_status
+    if order.restocked_at is not None:
+        return False
 
-    pending_payments = (
-        db.query(Payment)
-        .filter(Payment.order_id == order.id, Payment.status == "pending")
-        .all()
-    )
-    for p in pending_payments:
-        p.status = pending_payment_status
-
+    current_time = now or datetime.now(timezone.utc)
     variant_qty_map: Dict[int, int] = {}
     for item in order.items:
         if item.variant_id is not None:
@@ -61,6 +75,38 @@ def cancel_locked_order_and_restock(
         )
         for v in variants:
             v.stock += variant_qty_map[v.id]
+
+    order.restocked_at = current_time
+    return True
+
+
+def cancel_locked_order_and_restock(
+    db: Session,
+    order: Order,
+    *,
+    payment_status: Optional[str] = None,
+    pending_payment_status: str = "cancelled",
+    now: Optional[datetime] = None,
+) -> None:
+    """
+    Shared helper to cancel an already-locked Order, update its pending Payment rows,
+    and restock all variant quantities in ascending variant_id order.
+    Caller MUST hold a FOR UPDATE lock on `order`.
+    """
+    order.order_status = "cancelled"
+    order.shipping_status = "cancelled"
+    if payment_status is not None:
+        order.payment_status = payment_status
+
+    pending_payments = (
+        db.query(Payment)
+        .filter(Payment.order_id == order.id, Payment.status == "pending")
+        .all()
+    )
+    for p in pending_payments:
+        p.status = pending_payment_status
+
+    restock_locked_order_items(db, order, now=now)
 
 
 def cancel_expired_order_and_restock(
@@ -101,6 +147,16 @@ def cancel_expired_order_and_restock(
         order,
         payment_status="expired",
         pending_payment_status="expired",
+        now=current_time,
+    )
+    record_order_status_log(
+        db,
+        order_id=order.id,
+        from_status="pending",
+        to_status="cancelled",
+        actor_type="system",
+        actor_name="Hệ thống",
+        note="Tự động hủy do quá hạn thanh toán 15 phút",
     )
     return True
 
@@ -270,38 +326,24 @@ def process_sepay_webhook(
         db.commit()
         return {"success": True, "status": "order_not_found" if inserted else "duplicate"}
 
-    # Check if order already paid
-    if order.payment_status == "paid":
-        inserted = _record_payment_safe(
-            db,
-            Payment(
-                order_id=order.id,
-                provider="sepay",
-                amount=transfer_amount,
-                status="overpaid",
-                provider_tx_id=provider_tx_id,
-                raw_payload=raw_json,
-            ),
-        )
-        db.commit()
-        return {"success": True, "status": "already_paid" if inserted else "duplicate"}
-
-    # Check if order already cancelled/expired or past payment_expires_at
-    is_expired = (
+    # Check if order is already cancelled/expired/refunded or past payment_expires_at FIRST
+    # so we NEVER overwrite refund_pending / refunded / cancelled states.
+    is_expired_or_cancelled = (
         order.order_status == "cancelled"
-        or order.payment_status == "expired"
+        or order.payment_status in ("expired", "refund_pending", "refunded")
         or (
-            order.payment_expires_at is not None
+            order.payment_status == "unpaid"
+            and order.payment_expires_at is not None
             and _ensure_utc(current_time) >= _ensure_utc(order.payment_expires_at)
         )
     )
-    if is_expired:
-        # Cancel & restock if it hasn't been cancelled yet, but NEVER auto-restore the order.
+    if is_expired_or_cancelled:
+        # Cancel & restock only if it is still pending+unpaid, never auto-restore or overwrite refund states.
         if order.order_status == "pending" and order.payment_status == "unpaid":
             cancel_expired_order_and_restock(db, order.id, now=current_time)
 
         logger.warning(
-            "Late SePay transfer after expiry for order=%s tx=%s amount=%s",
+            "Late SePay transfer after cancel/expiry for order=%s tx=%s amount=%s",
             order.order_code,
             provider_tx_id,
             transfer_amount,
@@ -319,6 +361,22 @@ def process_sepay_webhook(
         )
         db.commit()
         return {"success": True, "status": "expired_late" if inserted else "duplicate"}
+
+    # Check if order already paid (and not cancelled)
+    if order.payment_status == "paid":
+        inserted = _record_payment_safe(
+            db,
+            Payment(
+                order_id=order.id,
+                provider="sepay",
+                amount=transfer_amount,
+                status="overpaid",
+                provider_tx_id=provider_tx_id,
+                raw_payload=raw_json,
+            ),
+        )
+        db.commit()
+        return {"success": True, "status": "already_paid" if inserted else "duplicate"}
 
     expected_amount = Decimal(str(order.total_amount))
     if transfer_amount < expected_amount:
@@ -395,9 +453,21 @@ def process_sepay_webhook(
     for p in pending_payments:
         p.status = "superseded"
 
+    prev_status = order.order_status
     order.payment_status = "paid"
     order.order_status = "confirmed"
+    order.shipping_status = "confirmed"
     order.paid_at = current_time
+
+    record_order_status_log(
+        db,
+        order_id=order.id,
+        from_status=prev_status,
+        to_status="confirmed",
+        actor_type="webhook",
+        actor_name="SePay Webhook",
+        note=f"Thanh toán SePay thành công (TX: {provider_tx_id})",
+    )
 
     db.commit()
     return {"success": True, "status": "paid", "order_code": order.order_code}

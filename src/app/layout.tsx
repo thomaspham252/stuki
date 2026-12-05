@@ -1,9 +1,8 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Montserrat, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/header";
-import Footer from "@/components/footer";
-import CartDrawer from "@/components/cart-drawer";
+import StorefrontShell from "@/components/storefront-shell";
 
 const montserrat = Montserrat({
   variable: "--font-sans",
@@ -38,10 +37,9 @@ export default function RootLayout({
       <body
         className="min-h-full flex flex-col bg-white text-zinc-900 font-sans"
       >
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <CartDrawer />
+        <Suspense fallback={<main className="flex-1">{children}</main>}>
+          <StorefrontShell>{children}</StorefrontShell>
+        </Suspense>
       </body>
     </html>
   );
