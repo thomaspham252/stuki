@@ -108,18 +108,18 @@ export default function GuestOrdersView() {
             </div>
             <div className="flex flex-wrap justify-center gap-3 pt-1">
               <Link
-                href="/orders/lookup"
+                href="/products"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#0B2A6F] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#092259]"
               >
-                <Search className="h-3.5 w-3.5" />
-                Tra cứu đơn hàng
+                <ShoppingBag className="h-3.5 w-3.5" />
+                Mua sắm ngay
               </Link>
               <Link
-                href="/products"
+                href="/orders/lookup"
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
-                Tiếp tục mua sắm
+                <Search className="h-3.5 w-3.5" />
+                Tra cứu đơn
               </Link>
             </div>
           </div>
